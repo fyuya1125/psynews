@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>心理学ニュースを読もう｜藤原ゼミ</title>
+<meta name="description" content="Psychology Today の記事を日本語で紹介し、卒業研究のテーマ探しに役立てる藤原ゼミのページ">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Old+Mincho:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<style>
+:root{
+  --bg:#f7f3ec; --paper:#fffdf9; --ink:#2a2622; --sub:#6f665c; --line:#e6ddd0;
+  --accent:#c2522d; --accent-soft:#f6e4da;
+  --f-emo:#d9644a; --f-per:#7a5bb5; --f-hea:#3d9a6a; --f-cog:#2f7cc4; --f-feat:#c98a14; --f-res:#2d3f66;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New",system-ui,sans-serif;line-height:1.75;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header.hero{padding:40px 0 24px;border-bottom:1px solid var(--line);background:
+  radial-gradient(circle at 85% 20%,#f3d7c8 0,transparent 40%),
+  radial-gradient(circle at 10% 90%,#e5ecdf 0,transparent 35%);}
+.kicker{font-size:13px;letter-spacing:.2em;color:var(--accent);font-weight:700}
+h1{font-family:"Zen Old Mincho",serif;font-size:clamp(28px,4.4vw,46px);line-height:1.25;margin:6px 0 10px}
+.lead{color:var(--sub);max-width:760px;margin:0}
+.guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:22px}
+.guide div{background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13.5px;color:var(--sub)}
+.guide b{color:var(--ink);display:block;font-size:14px;margin-bottom:2px}
+.stars{color:#e0a100;letter-spacing:1px}
+.stars .off{color:#dcd3c4}
+
+.toolbar{position:sticky;top:0;z-index:5;background:rgba(247,243,236,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:12px 0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tab{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 16px;font:inherit;font-size:14px;cursor:pointer;color:var(--sub)}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--sub)}
+.chip.on{color:#fff;border-color:transparent}
+.chip[data-f="感情"].on{background:var(--f-emo)} .chip[data-f="人格"].on{background:var(--f-per)}
+.chip[data-f="健康"].on{background:var(--f-hea)} .chip[data-f="認知バイアス"].on{background:var(--f-cog)}
+.chip[data-s="featured"].on{background:var(--f-feat)} .chip[data-s="field"].on{background:#8a6d4b} .chip[data-s="research"].on{background:var(--f-res)}
+.chip.star.on{background:#e0a100}
+.sep{width:1px;height:20px;background:var(--line);margin:0 4px}
+select,input[type=search]{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:5px 10px;color:var(--ink)}
+input[type=search]{min-width:200px;flex:1;max-width:320px}
+
+.issuehead{margin:26px 0 6px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.issuehead h2{font-family:"Zen Old Mincho",serif;font-size:24px;margin:0}
+.issuehead .count{color:var(--sub);font-size:14px}
+.trend{background:var(--paper);border-left:4px solid var(--accent);border-radius:8px;padding:10px 14px;color:var(--sub);font-size:14px;margin:6px 0 4px}
+.trend b{color:var(--ink)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin:16px 0 40px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 16px;cursor:pointer;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(60,40,20,.10)}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--bar,#cbbfae)}
+.badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px}
+.badge{border-radius:999px;padding:1px 9px;font-weight:700;color:#fff;background:#999}
+.badge.featured{background:var(--f-feat)} .badge.field{background:#8a6d4b} .badge.research{background:var(--f-res)}
+.badge.weak{background:#fff;color:#a0522d;border:1px solid #e3b9a2;font-weight:500}
+.badge.fld{background:var(--fc,#888)}
+.date{color:var(--sub);font-size:12px;margin-left:auto}
+.card h3{font-size:17.5px;line-height:1.5;margin:2px 0 0;font-weight:700}
+.orig{font-size:12.5px;color:var(--sub);font-style:italic;line-height:1.4}
+.teaser{font-size:14px;color:#4a433c;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.hintbox{background:#fff6e0;border:1px dashed #e8c66a;border-radius:10px;padding:8px 10px;font-size:13px;color:#6b5317}
+.hintbox b{color:#8a6400}
+.cardfoot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;font-size:12.5px;color:var(--sub)}
+.empty{padding:60px 0;text-align:center;color:var(--sub)}
+
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(30,25,20,.45);display:none;z-index:20;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 12px}
+.overlay.on{display:flex}
+.modal{background:var(--paper);max-width:760px;width:100%;border-radius:20px;padding:28px 30px 26px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal > .badges{padding-right:44px}
+.modal h2{font-size:22px;line-height:1.5;margin:8px 0 2px}
+.close{position:absolute;top:14px;right:16px;border:none;background:#efe7db;border-radius:999px;width:34px;height:34px;font-size:18px;cursor:pointer}
+.mbody{font-size:15px}
+.mbody ul{padding-left:1.2em}
+.mbody strong{color:var(--ink)}
+.rel{background:#eef1f7;border-radius:12px;padding:10px 14px;font-size:14px;margin:12px 0}
+.rel b{color:var(--f-res)}
+.hintbig{background:#fff6e0;border:1px solid #f0d58a;border-radius:12px;padding:12px 14px;margin:14px 0;font-size:14.5px}
+.hintbig b{color:#8a6400}
+.openbtn{display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:#fff;text-decoration:none;border-radius:999px;padding:9px 18px;font-weight:700;margin-top:10px}
+.note{font-size:12.5px;color:var(--sub);margin-top:10px}
+.loading{padding:80px 0;text-align:center;color:var(--sub)}
+.dots::after{content:"…";animation:d 1.2s infinite}
+@keyframes d{0%{content:"."}33%{content:".."}66%{content:"..."}}
+footer{border-top:1px solid var(--line);padding:20px 0 40px;color:var(--sub);font-size:12.5px}
+@media (max-width:600px){.modal{padding:22px 18px}.guide{grid-template-columns:1fr}
+  .toolbar{position:static}
+  .filters{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+  .filters>*{flex:0 0 auto}
+  input[type=search]{min-width:220px}
+  .grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">藤原ゼミ ／ PSYCHOLOGY TODAY 日本語ガイド</div>
+    <h1>心理学ニュースを読もう</h1>
+    <p class="lead">アメリカの心理学メディア「Psychology Today」の記事から、週3回（月・水・金）おすすめを選んで日本語で紹介しています。気になる記事は元記事も読んで、卒業研究のテーマ探しに役立ててください。</p>
+    <div class="guide">
+      <div><b>区分</b>「注目記事」はその日に話題の記事、「分野別」は感情・人格・健康・認知バイアスの記事、「研究関連」は外見や身体イメージなど藤原の研究に近い記事です。</div>
+      <div><b><span class="stars">★★★</span> 藤原ゼミでの取り組みやすさ</b>★が多いほど、藤原の研究に近く、ゼミの卒業研究として取り組みやすいテーマです。</div>
+      <div><b>💡 研究テーマのヒント</b>記事から考えられる問いや、日本の大学生で調べるならどうするかのアイデアです。</div>
+      <div><b><span class="badge weak">論拠弱め</span></b>元の研究が示されていない、意見が中心、小さな研究から言い切っている、などの記事です。読み比べの練習にも使えます。</div>
+    </div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="wrap">
+    <div class="tabs">
+      <button class="tab on" data-view="latest">最新号</button>
+      <button class="tab" data-view="all">すべての記事</button>
+      <button class="tab" data-view="zemi">★ ゼミ向けの記事</button>
+    </div>
+    <div class="filters">
+      <select id="issueSel" aria-label="号を選ぶ"></select>
+      <span class="sep"></span>
+      <button class="chip" data-s="featured">注目記事</button>
+      <button class="chip" data-s="field">分野別</button>
+      <button class="chip" data-s="research">研究関連</button>
+      <span class="sep"></span>
+      <button class="chip" data-f="感情">感情</button>
+      <button class="chip" data-f="人格">人格</button>
+      <button class="chip" data-f="健康">健康</button>
+      <button class="chip" data-f="認知バイアス">認知バイアス</button>
+      <span class="sep"></span>
+      <button class="chip star" id="strongOnly">論拠がしっかりした記事</button>
+      <input type="search" id="q" placeholder="キーワードで探す（例：SNS、ストレス、外見）">
+    </div>
+  </div>
+</div>
+
+<main class="wrap" id="main"><div class="loading">記事を読み込んでいます<span class="dots"></span><br><small>（しばらく開かれていなかったときは、20秒ほどかかることがあります）</small></div></main>
+
+<div class="overlay" id="ov"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+
+<footer><div class="wrap">紹介文は Claude（AI）が元記事を読んで作成した日本語の要約です。内容の正確さは元記事で確かめてください。元記事の著作権は各著者と Psychology Today に帰属します。｜安田女子大学 心理学部 藤原ゼミ</div></footer>
+
+<script>
+// Psychology Today 要約 md を記事カードに分解する
+function ptParse(name, text) {
+  var dm = name.match(/(\d{4}-\d{2}-\d{2})/);
+  var date = dm ? dm[1] : '';
+  text = text.replace(/\r/g, '');
+  text = text.replace(/^---\n[\s\S]*?\n---\n/, '');
+  var lines = text.split('\n');
+  var URL_RE = /https?:\/\/(?:www\.)?psychologytoday\.com\/[^\s）)\]>"'、。]+/;
+  var issue = { date: date, name: name, intro: [], trend: '', articles: [], notes: [] };
+  var section = '';
+  var cur = null;
+  var pending = []; // lines in current section not yet in an article
+
+  function secKind(t) {
+    if (/傾向/.test(t)) return 'trend';
+    if (/分野/.test(t)) return 'field';
+    if (/研究/.test(t)) return 'research';
+    if (/注目|人気/.test(t)) return 'featured';
+    return 'other';
+  }
+  function isSectionLine(l) {
+    var m = l.match(/^\s*(?:#{1,4}\s*)?(?:\*\*)?■\s*(.+?)(?:\*\*)?\s*$/) ||
+            l.match(/^\s*\*\*今回の傾向\*\*[：:]?\s*(.*)$/);
+    if (!m) return null;
+    if (/^\s*\*\*今回の傾向/.test(l)) return { kind: 'trend', rest: m[1] };
+    return { kind: secKind(m[1]), rest: '' };
+  }
+  function articleStart(l) {
+    if (/^\s/.test(l) && !/^\s{0,1}\S/.test(l)) return null; // indented
+    var s = l.replace(/^\s+/, '');
+    if (/^(#{1,2})\s/.test(s)) return null;
+    var m;
+    if ((m = s.match(/^###\s+(.+)$/))) return m[1];
+    if ((m = s.match(/^\*\*\s*(?:\d+\.|・)\s*(.+?)\*\*(.*)$/))) return m[1] + m[2];
+    if ((m = s.match(/^(?:\d+\.|・)\s*\*\*(.+?)\*\*(.*)$/))) return m[1] + m[2];
+    if ((m = s.match(/^\d+\.\s+(.+)$/))) return m[1];
+    if ((m = s.match(/^・(.+)$/))) return m[1];
+    return null;
+  }
+  function flush() {
+    if (cur) {
+      if (!cur.isNote && URL_RE.test(cur.titleRaw + '\n' + cur.body.join('\n'))) issue.articles.push(finish(cur));
+      else issue.notes.push(cleanNote([cur.titleRaw].concat(cur.body).join('\n')));
+      cur = null;
+    }
+  }
+  function cleanNote(t) { return t.replace(/\*\*/g, '').trim(); }
+
+  for (var i = 0; i < lines.length; i++) {
+    var l = lines[i];
+    var sec = isSectionLine(l);
+    if (sec) {
+      flush();
+      section = sec.kind;
+      if (section === 'trend' && sec.rest) issue.trend += sec.rest.trim() + '\n';
+      continue;
+    }
+    if (/^\s*Sources?\s*[:：]/i.test(l) || /^出典[:：]/.test(l)) { flush(); section = 'sources'; continue; }
+    if (/^##\s/.test(l) && section) { flush(); section = 'appendix'; issue.appendix = (issue.appendix || '') + l + '\n'; continue; }
+    if (section === 'appendix') { issue.appendix += l + '\n'; continue; }
+    if (section === 'sources') continue;
+    if (section === 'trend') { if (l.trim() && !/^-{3,}$/.test(l.trim())) issue.trend += l.trim() + '\n'; continue; }
+    if (!section) {
+      if (/^#/.test(l)) { issue.heading = l.replace(/^#+\s*/, '').replace(/\*\*/g, '').trim(); continue; }
+      if (l.trim() && !/^-{3,}$/.test(l.trim())) issue.intro.push(l.trim().replace(/^>\s*/, ''));
+      continue;
+    }
+    var st = articleStart(l);
+    // "★上記…も関連" や "※…" は注記
+    if (/^\s*(?:\*\*)?\s*[・-]?\s*(?:\*\*)?\s*★?\s*(?:人気記事の)?上記/.test(l) || /^\s*★(?:人気記事の)?\s*\d/.test(l)) {
+      flush();
+      cur = { section: section, titleRaw: l, body: [], isNote: true };
+      continue;
+    }
+    if (st !== null) {
+      flush();
+      cur = { section: section, titleRaw: st, body: [] };
+      continue;
+    }
+    if (cur) cur.body.push(l);
+    else if (l.trim() && !/^-{3,}$/.test(l.trim())) issue.notes.push(cleanNote(l));
+  }
+  flush();
+  issue.trend = issue.trend.replace(/\*\*/g, '').trim();
+  var feat = issue.articles.filter(function (a) { return a.section !== 'research'; });
+  issue.notes = issue.notes.filter(function (n) {
+    var m = n.match(/上記\s*(\d+)\s*番/) || n.match(/人気記事の\s*(\d+)/);
+    if (!m) return true;
+    var a = feat[+m[1] - 1];
+    if (!a) return true;
+    var st = (n.match(/★+/g) || []).reduce(function (x, y) { return Math.max(x, y.length); }, 0);
+    if (!st) { var d = n.match(/★\s*(\d)/); if (d) st = +d[1]; }
+    a.stars = Math.max(a.stars || 0, Math.min(3, st || 1));
+    a.relNote = (a.relNote ? a.relNote + '\n' : '') + n.replace(/^[・\s]*/, '');
+    return false;
+  });
+  return issue;
+
+  function finish(c) {
+    var a = { section: c.section, date: date };
+    var t = c.titleRaw.replace(/\*\*/g, '').replace(/^\d+\.\s*/, '').trim();
+    var fm = t.match(/〔分野[：:]\s*([^〕]+)〕/);
+    if (fm) { a.field = fm[1].trim(); t = t.replace(fm[0], '').trim(); }
+    var starInTitle0 = (t.match(/[（(]関連度[^）)]*[）)]/) || [''])[0]; if (starInTitle0) t = t.replace(starInTitle0, '').trim();
+    var parts = t.split('／');
+    var titlePart = parts.shift().trim();
+    var meta = parts.join('／').replace(URL_RE, '').replace(/／\s*$/, '').trim();
+    var starInTitle = (t.match(/[（(]関連度[^）)]*[）)]/) || [''])[0];
+    t = t.replace(starInTitle, ''); meta = meta.replace(starInTitle, '').trim();
+    // 原題
+    var om = titlePart.match(/^(.*?)[（(]([^（）()]*[A-Za-z][^（）()]*(?:[（(][^（）()]*[）)][^（）()]*)*)[）)]\s*(.*)$/);
+    if (om) { a.title = om[1].trim(); a.original = om[2].trim(); if (om[3]) meta = (om[3] + ' ' + meta).trim(); }
+    else a.title = titlePart;
+    var body = c.body.slice();
+    var um = (c.titleRaw + '\n' + body.join('\n')).match(URL_RE);
+    a.url = um ? um[0].replace(/[）)\]]+$/, '') : '';
+    // メタ行・URL行を本文から除く
+    var cleaned = [];
+    var metaTaken = !!meta;
+    for (var k = 0; k < body.length; k++) {
+      var b = body[k];
+      var bt = b.trim();
+      if (!bt) { cleaned.push(''); continue; }
+      if (/^(?:https?:\/\/\S+|<https?:\/\/\S+>)$/.test(bt)) continue;
+      if (!metaTaken && cleaned.join('').trim() === '' && !/^[-・*　]|^要約|^\*\*要約/.test(bt)) {
+        meta = bt.replace(URL_RE, '').replace(/／\s*$/, '').replace(/\*\*/g, '').trim();
+        metaTaken = true; continue;
+      }
+      cleaned.push(b);
+    }
+    a.meta = meta;
+    var bodyText = cleaned.join('\n').replace(/^\n+|\n+$/g, '');
+    // ★（藤原ゼミでの取り組みやすさ／関連度）
+    var all = c.titleRaw + '\n' + bodyText;
+    all = all.replace(/\*\*/g, '');
+    var sm = all.match(/(?:関連度|取り組みやすさ)[^★\n]*?([★]+)/) || all.match(/([★]{1,3})[☆]*\s*[）)]?\s*$/m);
+    a.stars = sm ? Math.min(3, sm[1].length) : 0;
+    if (!sm) { var sm2 = all.match(/関連度[：:]?\s*★\s*(\d)/); if (sm2) a.stars = +sm2[1]; }
+    var hm = bodyText.match(/研究テーマのヒント\**[：:]\**\s*([\s\S]*?)(?=\n\s*[-・]\s*\**[^\s：:]{1,20}\**[：:]|\n\s*\n|$)/);
+    a.hint = hm ? hm[1].trim() : '';
+    a.weak = /論拠[がは]?(?:やや)?弱|論拠が弱|根拠は弱|裏づけは弱|実証的な論拠は弱/.test(all);
+    a.body = bodyText;
+    a.text = (a.title + ' ' + (a.original || '') + ' ' + a.meta + ' ' + bodyText).toLowerCase();
+    return a;
+  }
+}
+if (typeof module !== 'undefined') module.exports = ptParse;
+
+
+var FIELD_COLOR = {'感情':'var(--f-emo)','人格':'var(--f-per)','健康':'var(--f-hea)','認知バイアス':'var(--f-cog)'};
+var SEC_LABEL = {featured:'注目記事', field:'分野別', research:'研究関連', other:'記事'};
+var issues = [], state = {view:'latest', issue:'', secs:{}, fields:{}, strong:false, q:''};
+
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function md(s){return DOMPurify.sanitize(marked.parse(s||'',{breaks:true}));}
+function normField(f){ if(!f) return ''; if(/感情/.test(f)) return '感情'; if(/人格|パーソナリティ/.test(f)) return '人格'; if(/健康/.test(f)) return '健康'; if(/認知/.test(f)) return '認知バイアス'; return f; }
+function starsHtml(n){ if(!n) return ''; var s=''; for(var i=1;i<=3;i++) s+= i<=n ? '★' : '<span class="off">★</span>'; return '<span class="stars" title="藤原ゼミでの取り組みやすさ">'+s+'</span>'; }
+function fmtDate(d){ var m=d.match(/(\d{4})-(\d{2})-(\d{2})/); if(!m) return d; var dt=new Date(+m[1],+m[2]-1,+m[3]); return (+m[2])+'月'+(+m[3])+'日（'+'日月火水木金土'[dt.getDay()]+'）'; }
+function teaser(a){
+  var t = a.body.replace(/\*\*/g,'').replace(/\*([^*\n]+)\*/g,'$1');
+  var m = t.match(/要約[^：:]*[：:]\s*([\s\S]+?)(?:\n\s*[-・]\s*(?:ポイント|研究との関連|元論文|注記|論拠|注意点|方法|結果)|\n\s*\n|$)/);
+  var s = (m ? m[1] : t).replace(/\n\s*[-・]\s*/g,' ').replace(/\s+/g,' ').trim();
+  return s.length>160 ? s.slice(0,160)+'…' : s;
+}
+
+var API = 'https://script.google.com/macros/s/AKfycbznlG1CzGpeayOe8Ulrhj0523_9UWVdihmzutBF1fIPXTYzJ8F6jkhsyNg2uh_H8jGLUg/exec?api=issues';
+function load(){
+  fetch(API, {credentials:'omit'}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(raw){
+    issues = raw.map(function(r){ var is = ptParse(r.name, r.text); is.articles.forEach(function(a){ a.fieldN = normField(a.field); }); return is; })
+                .filter(function(is){ return is.articles.length; });
+    var sel = document.getElementById('issueSel');
+    sel.innerHTML = issues.map(function(is,i){ return '<option value="'+i+'">'+fmtDate(is.date)+' 号'+(i===0?'（最新）':'')+'</option>'; }).join('');
+    render();
+  }).catch(function(e){
+    document.getElementById('main').innerHTML = '<div class="empty">読み込めませんでした。通信の状態を確かめて、ページを再読み込みしてください。<br><small>'+esc(e && e.message)+'</small></div>';
+  });
+}
+
+function pool(){
+  if (state.view === 'latest') {
+    var idx = +document.getElementById('issueSel').value || 0;
+    return { list: issues[idx] ? issues[idx].articles.map(function(a){return a;}) : [], issue: issues[idx] };
+  }
+  var seen = {}, out = [];
+  issues.forEach(function(is){ is.articles.forEach(function(a){
+    var k = (a.url || a.title).replace(/psychologytoday\.com\/[a-z]{2}\//,'psychologytoday.com/').replace(/\/$/,'');
+    if (seen[k]) { seen[k].times++; seen[k].stars = Math.max(seen[k].stars||0, a.stars||0); return; }
+    a.times = 1; seen[k] = a; out.push(a);
+  });});
+  if (state.view === 'zemi') out = out.filter(function(a){ return a.stars > 0; }).sort(function(x,y){ return (y.stars-x.stars) || y.date.localeCompare(x.date); });
+  return { list: out };
+}
+
+function passes(a){
+  var secs = Object.keys(state.secs).filter(function(k){return state.secs[k];});
+  if (secs.length && secs.indexOf(a.section) < 0) return false;
+  var flds = Object.keys(state.fields).filter(function(k){return state.fields[k];});
+  if (flds.length && flds.indexOf(a.fieldN) < 0) return false;
+  if (state.strong && a.weak) return false;
+  if (state.q) { var words = state.q.toLowerCase().split(/\s+/).filter(Boolean); for (var i=0;i<words.length;i++) if (a.text.indexOf(words[i])<0 && (a.relNote||'').toLowerCase().indexOf(words[i])<0) return false; }
+  return true;
+}
+
+function render(){
+  document.getElementById('issueSel').style.display = state.view==='latest' ? '' : 'none';
+  var p = pool(), list = p.list.filter(passes), html = '';
+  if (state.view === 'latest' && p.issue) {
+    html += '<div class="issuehead"><h2>'+fmtDate(p.issue.date)+' 号</h2><span class="count">'+list.length+' 本</span></div>';
+    if (p.issue.trend) html += '<div class="trend"><b>今回の傾向</b>　'+esc(p.issue.trend)+'</div>';
+  } else {
+    html += '<div class="issuehead"><h2>'+(state.view==='zemi'?'★ ゼミ向けの記事':'すべての記事')+'</h2><span class="count">'+list.length+' 本'+(state.view==='zemi'?'（★の多い順）':'（新しい順）')+'</span></div>';
+  }
+  if (!list.length) html += '<div class="empty">条件に合う記事はありません。絞り込みを変えてみてください。</div>';
+  else html += '<div class="grid">' + list.map(card).join('') + '</div>';
+  document.getElementById('main').innerHTML = html;
+  window._list = list;
+}
+
+function card(a, i){
+  var fc = FIELD_COLOR[a.fieldN] || '';
+  var bar = fc || (a.section==='research' ? 'var(--f-res)' : a.section==='featured' ? 'var(--f-feat)' : '#cbbfae');
+  return '<article class="card" style="--bar:'+bar+'" data-i="'+i+'" tabindex="0">'+
+    '<div class="badges"><span class="badge '+a.section+'">'+(SEC_LABEL[a.section]||'記事')+'</span>'+
+    (a.fieldN ? '<span class="badge fld" style="--fc:'+fc+'">'+esc(a.fieldN)+'</span>' : '')+
+    (a.weak ? '<span class="badge weak">論拠弱め</span>' : '')+
+    '<span class="date">'+(state.view!=='latest' ? fmtDate(a.date) : '')+'</span></div>'+
+    '<h3>'+esc(a.title)+'</h3>'+(a.original ? '<div class="orig">'+esc(a.original)+'</div>' : '')+
+    '<div class="teaser">'+esc(teaser(a))+'</div>'+
+    (a.hint ? '<div class="hintbox"><b>💡 研究テーマのヒント</b>　'+esc(a.hint.replace(/\*\*/g,'').slice(0,90))+(a.hint.length>90?'…':'')+'</div>' : '')+
+    '<div class="cardfoot"><span>'+starsHtml(a.stars)+'</span><span>'+(a.times>1 ? a.times+'回紹介　' : '')+'くわしく読む →</span></div>'+
+  '</article>';
+}
+
+function openModal(a){
+  var fc = FIELD_COLOR[a.fieldN] || '';
+  var body = a.body;
+  var h = '<button class="close" aria-label="閉じる">×</button>'+
+    '<div class="badges"><span class="badge '+a.section+'">'+(SEC_LABEL[a.section]||'記事')+'</span>'+
+    (a.fieldN ? '<span class="badge fld" style="--fc:'+fc+'">'+esc(a.fieldN)+'</span>' : '')+
+    (a.weak ? '<span class="badge weak">論拠弱め</span>' : '')+'<span class="date">'+fmtDate(a.date)+' 号で紹介</span></div>'+
+    '<h2>'+esc(a.title)+'</h2>'+(a.original ? '<div class="orig">'+esc(a.original)+'</div>' : '')+
+    (a.meta ? '<div class="note">'+esc(a.meta)+'</div>' : '')+
+    (a.stars ? '<div style="margin-top:8px">'+starsHtml(a.stars)+' <span class="note">藤原ゼミでの取り組みやすさ</span></div>' : '')+
+    (a.hint ? '<div class="hintbig"><b>💡 研究テーマのヒント</b><div>'+md(a.hint)+'</div></div>' : '')+
+    '<div class="mbody">'+md(body)+'</div>'+
+    (a.relNote ? '<div class="rel"><b>研究との関連</b><div>'+md(a.relNote.replace(/^★?\s*/,''))+'</div></div>' : '')+
+    (a.url ? '<a class="openbtn" href="'+esc(a.url)+'" target="_blank" rel="noopener">元記事を読む（英語・新しいタブ）↗</a>'+
+      '<div class="note">英語が読みにくいときは、Chrome の右クリック→「日本語に翻訳」が使えます。</div>' : '');
+  var m = document.getElementById('modal'); m.innerHTML = h;
+  m.querySelectorAll('.mbody a').forEach(function(x){ x.target='_blank'; x.rel='noopener'; });
+  document.getElementById('ov').classList.add('on');
+  m.querySelector('.close').onclick = closeModal;
+}
+function closeModal(){ document.getElementById('ov').classList.remove('on'); }
+
+document.addEventListener('click', function(e){
+  var c = e.target.closest('.card'); if (c) { openModal(window._list[+c.dataset.i]); return; }
+  if (e.target.id === 'ov') closeModal();
+  var t = e.target.closest('.tab'); if (t) { document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on', x===t);}); state.view = t.dataset.view; render(); return; }
+  var ch = e.target.closest('.chip'); if (ch) {
+    ch.classList.toggle('on');
+    if (ch.dataset.s) state.secs[ch.dataset.s] = ch.classList.contains('on');
+    else if (ch.dataset.f) state.fields[ch.dataset.f] = ch.classList.contains('on');
+    else if (ch.id === 'strongOnly') state.strong = ch.classList.contains('on');
+    render();
+  }
+});
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape') closeModal();
+  if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('card')) openModal(window._list[+e.target.dataset.i]);
+});
+document.getElementById('issueSel').addEventListener('change', render);
+document.getElementById('q').addEventListener('input', function(e){ state.q = e.target.value.trim(); render(); });
+load();
+</script>
+</body>
+</html>
