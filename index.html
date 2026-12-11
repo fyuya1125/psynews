@@ -2,6 +2,15 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<!-- Google アナリティクス（GA4） -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4RP8XQZL81"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4RP8XQZL81');
+</script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>心理学ニュースを読もう｜藤原ゼミ</title>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -148,7 +157,7 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px;color:var(--sub);fon
 
 <div class="overlay" id="ov"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
 
-<footer><div class="wrap">紹介文は Claude（AI）が元記事を読んで作成した日本語の要約です。内容の正確さは元記事で確かめてください。元記事の著作権は各著者と Psychology Today に帰属します。｜安田女子大学 心理学部 藤原ゼミ</div></footer>
+<footer><div class="wrap">紹介文は Claude（AI）が元記事を読んで作成した日本語の要約です。内容の正確さは元記事で確かめてください。元記事の著作権は各著者と Psychology Today に帰属します。｜安田女子大学 心理学部 藤原ゼミ<br>このページでは、利用状況を知るために Google アナリティクスを使っています（Cookie を使用しますが、個人を特定する情報は集めていません）。</div></footer>
 
 <script>
 // Psychology Today 要約 md を記事カードに分解する
@@ -300,6 +309,7 @@ function ptParse(name, text) {
 if (typeof module !== 'undefined') module.exports = ptParse;
 
 
+function track(name, params){ try { if (window.gtag) gtag('event', name, params || {}); } catch (e) {} }
 var FIELD_COLOR = {'感情':'var(--f-emo)','人格':'var(--f-per)','健康':'var(--f-hea)','認知バイアス':'var(--f-cog)'};
 var SEC_LABEL = {featured:'注目記事', field:'分野別', research:'研究関連', other:'記事'};
 var issues = [], state = {view:'latest', issue:'', secs:{}, fields:{}, strong:false, q:''};
@@ -402,14 +412,17 @@ function openModal(a){
   var m = document.getElementById('modal'); m.innerHTML = h;
   m.querySelectorAll('.mbody a').forEach(function(x){ x.target='_blank'; x.rel='noopener'; });
   document.getElementById('ov').classList.add('on');
+  window._cur = a;
+  track('open_article', { article_title: a.title, article_original: a.original || '', article_section: SEC_LABEL[a.section] || '', article_field: a.fieldN || '', issue_date: a.date, stars: a.stars || 0 });
   m.querySelector('.close').onclick = closeModal;
 }
 function closeModal(){ document.getElementById('ov').classList.remove('on'); }
 
 document.addEventListener('click', function(e){
+  var ob = e.target.closest('.openbtn'); if (ob && window._cur) { track('click_original', { article_title: window._cur.title, link_url: ob.href }); }
   var c = e.target.closest('.card'); if (c) { openModal(window._list[+c.dataset.i]); return; }
   if (e.target.id === 'ov') closeModal();
-  var t = e.target.closest('.tab'); if (t) { document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on', x===t);}); state.view = t.dataset.view; render(); return; }
+  var t = e.target.closest('.tab'); if (t) { document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on', x===t);}); state.view = t.dataset.view; track('switch_tab', { tab: t.textContent.trim() }); render(); return; }
   var ch = e.target.closest('.chip'); if (ch) {
     ch.classList.toggle('on');
     if (ch.dataset.s) state.secs[ch.dataset.s] = ch.classList.contains('on');
