@@ -381,7 +381,7 @@ function card(a, i){
 
 function openModal(a){
   var fc = FIELD_COLOR[a.fieldN] || '';
-  var body = a.body;
+  var body = a.hint ? a.body.replace(/^[ \t]*[-・*]?[ \t]*\**研究テーマのヒント\**[：:]\**[\s\S]*?(?=\n[ \t]*[-・*][ \t]*\**[^\s：:]{1,20}\**[：:]|\n\s*\n|$)/m, '').replace(/\n{3,}/g, '\n\n') : a.body;
   var h = '<button class="close" aria-label="閉じる">×</button>'+
     '<div class="badges"><span class="badge '+a.section+'">'+(SEC_LABEL[a.section]||'記事')+'</span>'+
     (a.fieldN ? '<span class="badge fld" style="--fc:'+fc+'">'+esc(a.fieldN)+'</span>' : '')+
@@ -389,9 +389,9 @@ function openModal(a){
     '<h2>'+esc(a.title)+'</h2>'+(a.original ? '<div class="orig">'+esc(a.original)+'</div>' : '')+
     (a.meta ? '<div class="note">'+esc(a.meta)+'</div>' : '')+
     (a.stars ? '<div style="margin-top:8px">'+starsHtml(a.stars)+' <span class="note">藤原ゼミでの取り組みやすさ</span></div>' : '')+
-    (a.hint ? '<div class="hintbig"><b>💡 研究テーマのヒント</b><div>'+md(a.hint)+'</div></div>' : '')+
     '<div class="mbody">'+md(body)+'</div>'+
     (a.relNote ? '<div class="rel"><b>研究との関連</b><div>'+md(a.relNote.replace(/^★?\s*/,''))+'</div></div>' : '')+
+    (a.hint ? '<div class="hintbig"><b>💡 研究テーマのヒント</b><div>'+md(a.hint)+'</div></div>' : '')+
     (a.url ? '<a class="openbtn" href="'+esc(a.url)+'" target="_blank" rel="noopener">元記事を読む（英語・新しいタブ）↗</a>'+
       '<div class="note">英語が読みにくいときは、Chrome の右クリック→「日本語に翻訳」が使えます。</div>' : '');
   var m = document.getElementById('modal'); m.innerHTML = h;
