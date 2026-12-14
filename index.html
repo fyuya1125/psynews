@@ -320,8 +320,9 @@ function normField(f){ if(!f) return ''; if(/感情/.test(f)) return '感情'; i
 function starsHtml(n){ if(!n) return ''; var s=''; for(var i=1;i<=3;i++) s+= i<=n ? '★' : '<span class="off">★</span>'; return '<span class="stars" title="藤原ゼミでの取り組みやすさ">'+s+'</span>'; }
 function fmtDate(d){ var m=d.match(/(\d{4})-(\d{2})-(\d{2})/); if(!m) return d; var dt=new Date(+m[1],+m[2]-1,+m[3]); return (+m[2])+'月'+(+m[3])+'日（'+'日月火水木金土'[dt.getDay()]+'）'; }
 function teaser(a){
-  var t = a.body.replace(/\*\*/g,'').replace(/\*([^*\n]+)\*/g,'$1');
-  var m = t.match(/要約[^：:]*[：:]\s*([\s\S]+?)(?:\n\s*[-・]\s*(?:ポイント|研究との関連|元論文|注記|論拠|注意点|方法|結果)|\n\s*\n|$)/);
+  var t = a.body.replace(/\*\*/g,'').replace(/\*([^*\n]+)\*/g,'$1')
+                .replace(/^[ \t　]*(?:[-・][ \t　]*)?ポイント[^：:\n]{0,6}[：:].*$/mg,'');  // カードには「ポイント」を出さない
+  var m = t.match(/要約[^：:\n]*[：:]\s*([\s\S]+?)(?:\n[ \t　]*(?:[-・][ \t　]*)?(?:ポイント|研究との関連|研究テーマのヒント|元論文|注記|論拠|注意点|方法|結果)[^：:\n]{0,8}[：:]|\n\s*\n|$)/);
   var s = (m ? m[1] : t).replace(/\n\s*[-・]\s*/g,' ').replace(/\s+/g,' ').trim();
   return s.length>160 ? s.slice(0,160)+'…' : s;
 }
