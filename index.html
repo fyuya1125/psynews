@@ -407,7 +407,9 @@ function card(a, i){
 
 function openModal(a){
   var fc = FIELD_COLOR[a.fieldN] || '';
-  var body = a.hint ? a.body.replace(/^[ \t]*[-・*]?[ \t]*\**研究テーマのヒント\**[：:]\**[\s\S]*?(?=\n[ \t]*[-・*][ \t]*\**[^\s：:]{1,20}\**[：:]|\n\s*\n|$)/m, '').replace(/\n{3,}/g, '\n\n') : a.body;
+  // 「ポイント」は載せない
+  var src = a.body.replace(/^[ \t　]*[-・*]?[ \t　]*\**ポイント[^：:\n]{0,6}\**[：:]\**[\s\S]*?(?=\n[ \t　]*[-・*]?[ \t　]*\**[^\s：:]{1,20}\**[：:]|\n\s*\n|$)/mg, '').replace(/\n{3,}/g, '\n\n');
+  var body = a.hint ? src.replace(/^[ \t]*[-・*]?[ \t]*\**研究テーマのヒント\**[：:]\**[\s\S]*?(?=\n[ \t]*[-・*][ \t]*\**[^\s：:]{1,20}\**[：:]|\n\s*\n|$)/m, '').replace(/\n{3,}/g, '\n\n') : src;
   var h = '<button class="close" aria-label="閉じる">×</button>'+
     '<div class="badges"><span class="badge '+a.section+'">'+(SEC_LABEL[a.section]||'記事')+'</span>'+
     (a.fieldN ? '<span class="badge fld" style="--fc:'+fc+'">'+esc(a.fieldN)+'</span>' : '')+
