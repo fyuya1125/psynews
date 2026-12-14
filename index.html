@@ -153,7 +153,7 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px;color:var(--sub);fon
   </div>
 </div>
 
-<main class="wrap" id="main"><div class="loading">記事を読み込んでいます<span class="dots"></span><br><small>（しばらく開かれていなかったときは、20秒ほどかかることがあります）</small></div></main>
+<main class="wrap" id="main"><div class="loading">記事を読み込んでいます<span class="dots"></span></div></main>
 
 <div class="overlay" id="ov"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
 
@@ -327,16 +327,26 @@ function teaser(a){
 }
 
 var API = 'https://script.google.com/macros/s/AKfycbznlG1CzGpeayOe8Ulrhj0523_9UWVdihmzutBF1fIPXTYzJ8F6jkhsyNg2uh_H8jGLUg/exec?api=issues';
+function showIssues(raw){
+  issues = raw.map(function(r){ var is = ptParse(r.name, r.text); is.articles.forEach(function(a){ a.fieldN = normField(a.field); }); return is; })
+              .filter(function(is){ return is.articles.length; });
+  var sel = document.getElementById('issueSel');
+  sel.innerHTML = issues.map(function(is,i){ return '<option value="'+i+'">'+fmtDate(is.date)+' 号'+(i===0?'（最新）':'')+'</option>'; }).join('');
+  render();
+}
+function loadFromApi(){
+  return fetch(API, {credentials:'omit'}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); });
+}
 function load(){
-  fetch(API, {credentials:'omit'}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(raw){
-    issues = raw.map(function(r){ var is = ptParse(r.name, r.text); is.articles.forEach(function(a){ a.fieldN = normField(a.field); }); return is; })
-                .filter(function(is){ return is.articles.length; });
-    var sel = document.getElementById('issueSel');
-    sel.innerHTML = issues.map(function(is,i){ return '<option value="'+i+'">'+fmtDate(is.date)+' 号'+(i===0?'（最新）':'')+'</option>'; }).join('');
-    render();
-  }).catch(function(e){
-    document.getElementById('main').innerHTML = '<div class="empty">読み込めませんでした。通信の状態を確かめて、ページを再読み込みしてください。<br><small>'+esc(e && e.message)+'</small></div>';
-  });
+  // まず GitHub に置いた data.json を読む（速い）。読めなければ Apps Script から読む
+  var v = Math.floor(Date.now() / 600000);
+  fetch('data.json?v=' + v).then(function(r){ if(!r.ok) throw new Error('no data.json'); return r.json(); })
+    .then(function(raw){ if(!raw || !raw.length) throw new Error('empty'); return raw; })
+    .catch(function(){ return loadFromApi(); })
+    .then(showIssues)
+    .catch(function(e){
+      document.getElementById('main').innerHTML = '<div class="empty">読み込めませんでした。通信の状態を確かめて、ページを再読み込みしてください。<br><small>'+esc(e && e.message)+'</small></div>';
+    });
 }
 
 function pool(){
