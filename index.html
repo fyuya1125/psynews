@@ -74,6 +74,20 @@ input[type=search]{min-width:200px;flex:1;max-width:320px}
 .badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px}
 .badge{border-radius:999px;padding:1px 9px;font-weight:700;color:#fff;background:#999}
 .badge.featured{background:var(--f-feat)} .badge.field{background:#8a6d4b} .badge.research{background:var(--f-res)}
+.badge.request{background:#3d7a8a}
+.reqtag{font-size:12.5px;color:#3d7a8a;font-weight:700}
+.reqsec{padding:8px 0 36px}
+.reqbox{background:var(--paper);border:1px solid var(--line);border-left:5px solid #3d7a8a;border-radius:var(--radius);padding:20px 22px}
+.reqbox h2{margin:0 0 6px;font-size:19px}
+.reqbox p{margin:0 0 12px;color:var(--sub);font-size:14px}
+.reqbox form{display:flex;gap:8px;flex-wrap:wrap;position:relative}
+.reqbox input[type=text]{flex:1 1 240px;font:inherit;font-size:15px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.reqbox button{font:inherit;font-weight:700;border:none;border-radius:999px;padding:9px 22px;background:#3d7a8a;color:#fff;cursor:pointer}
+.reqbox button:disabled{opacity:.5;cursor:default}
+.reqbox .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.reqmsg{margin-top:10px;font-size:14px;min-height:1.2em}
+.reqmsg.ok{color:#2f6b3a}.reqmsg.ng{color:#a0522d}
+.reqjump{margin-top:12px;font:inherit;font-size:14px;border:1px solid #3d7a8a;color:#3d7a8a;background:#fff;border-radius:999px;padding:6px 16px;cursor:pointer}
 .badge.weak{background:#fff;color:#a0522d;border:1px solid #e3b9a2;font-weight:500}
 .badge.fld{background:var(--fc,#888)}
 .date{color:var(--sub);font-size:12px;margin-left:auto}
@@ -120,7 +134,7 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px;color:var(--sub);fon
     <h1>心理学ニュースを読もう</h1>
     <p class="lead">アメリカの心理学メディア「Psychology Today」の記事から、週3回（月・水・金）おすすめを選んで日本語で紹介しています。気になる記事は元記事も読んで、卒業研究のテーマ探しに役立ててください。</p>
     <div class="guide">
-      <div><b>区分</b>「注目記事」はその日に話題の記事、「分野別」は感情・人格・健康・認知バイアスの記事、「研究関連」は外見や身体イメージなど藤原の研究に近い記事です。</div>
+      <div><b>区分</b>「注目記事」はその日に話題の記事、「分野別」は感情・人格・健康・認知バイアスの記事、「研究関連」は外見や身体イメージなど藤原の研究に近い記事、「リクエスト」はみなさんから届いたキーワードで探した記事です。</div>
       <div><b><span class="stars">★★★</span> 藤原ゼミでの取り組みやすさ</b>★が多いほど、藤原の研究に近く、ゼミの卒業研究として取り組みやすいテーマです。</div>
       <div><b>💡 研究テーマのヒント</b>記事から考えられる問いや、日本の大学生で調べるならどうするかのアイデアです。</div>
       <div><b><span class="badge weak">論拠弱め</span></b>元の研究が示されていない、意見が中心、小さな研究から言い切っている、などの記事です。読み比べの練習にも使えます。</div>
@@ -141,6 +155,7 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px;color:var(--sub);fon
       <button class="chip" data-s="featured">注目記事</button>
       <button class="chip" data-s="field">分野別</button>
       <button class="chip" data-s="research">研究関連</button>
+      <button class="chip" data-s="request">リクエスト</button>
       <span class="sep"></span>
       <button class="chip" data-f="感情">感情</button>
       <button class="chip" data-f="人格">人格</button>
@@ -154,6 +169,19 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px;color:var(--sub);fon
 </div>
 
 <main class="wrap" id="main"><div class="loading">記事を読み込んでいます<span class="dots"></span></div></main>
+
+<section class="wrap reqsec" id="req">
+  <div class="reqbox">
+    <h2>📮 読みたいテーマをリクエスト</h2>
+    <p>気になるキーワードを送ってください。次の号（月・水・金）以降で、関係する記事を Psychology Today から探して紹介します。合う記事が見つからないこともあります。名前などは記録しません。</p>
+    <form id="reqForm" autocomplete="off">
+      <input type="text" id="reqKw" maxlength="30" placeholder="例：推し活、自己肯定感、睡眠と気分" aria-label="リクエストするキーワード">
+      <input type="text" id="reqHp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button type="submit" id="reqBtn">送る</button>
+    </form>
+    <div class="reqmsg" id="reqMsg" role="status"></div>
+  </div>
+</section>
 
 <div class="overlay" id="ov"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
 
@@ -174,6 +202,7 @@ function ptParse(name, text) {
   var pending = []; // lines in current section not yet in an article
 
   function secKind(t) {
+    if (/リクエスト/.test(t)) return 'request';
     if (/傾向/.test(t)) return 'trend';
     if (/分野/.test(t)) return 'field';
     if (/研究/.test(t)) return 'research';
@@ -227,6 +256,7 @@ function ptParse(name, text) {
       if (l.trim() && !/^-{3,}$/.test(l.trim())) issue.intro.push(l.trim().replace(/^>\s*/, ''));
       continue;
     }
+    if (/リクエスト対応状況/.test(l)) { flush(); issue.reqStatus = l.replace(/\*\*/g, '').replace(/^[\s・-]*/, '').trim(); continue; }
     var st = articleStart(l);
     // "★上記…も関連" や "※…" は注記
     if (/^\s*(?:\*\*)?\s*[・-]?\s*(?:\*\*)?\s*★?\s*(?:人気記事の)?上記/.test(l) || /^\s*★(?:人気記事の)?\s*\d/.test(l)) {
@@ -244,7 +274,7 @@ function ptParse(name, text) {
   }
   flush();
   issue.trend = issue.trend.replace(/\*\*/g, '').trim();
-  var feat = issue.articles.filter(function (a) { return a.section !== 'research'; });
+  var feat = issue.articles.filter(function (a) { return a.section !== 'research' && a.section !== 'request'; });
   issue.notes = issue.notes.filter(function (n) {
     var m = n.match(/上記\s*(\d+)\s*番/) || n.match(/人気記事の\s*(\d+)/);
     if (!m) return true;
@@ -263,6 +293,8 @@ function ptParse(name, text) {
     var t = c.titleRaw.replace(/\*\*/g, '').replace(/^\d+\.\s*/, '').trim();
     var fm = t.match(/〔分野[：:]\s*([^〕]+)〕/);
     if (fm) { a.field = fm[1].trim(); t = t.replace(fm[0], '').trim(); }
+    var rq = t.match(/〔リクエスト[：:]\s*([^〕]+)〕/);
+    if (rq) { a.reqKw = rq[1].trim(); t = t.replace(rq[0], '').trim(); }
     var starInTitle0 = (t.match(/[（(]関連度[^）)]*[）)]/) || [''])[0]; if (starInTitle0) t = t.replace(starInTitle0, '').trim();
     var parts = t.split('／');
     var titlePart = parts.shift().trim();
@@ -311,7 +343,7 @@ if (typeof module !== 'undefined') module.exports = ptParse;
 
 function track(name, params){ try { if (window.gtag) gtag('event', name, params || {}); } catch (e) {} }
 var FIELD_COLOR = {'感情':'var(--f-emo)','人格':'var(--f-per)','健康':'var(--f-hea)','認知バイアス':'var(--f-cog)'};
-var SEC_LABEL = {featured:'注目記事', field:'分野別', research:'研究関連', other:'記事'};
+var SEC_LABEL = {featured:'注目記事', field:'分野別', research:'研究関連', request:'リクエスト', other:'記事'};
 var issues = [], state = {view:'latest', issue:'', secs:{}, fields:{}, strong:false, q:''};
 
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -386,6 +418,7 @@ function render(){
   }
   if (!list.length) html += '<div class="empty">条件に合う記事はありません。絞り込みを変えてみてください。</div>';
   else html += '<div class="grid">' + list.map(card).join('') + '</div>';
+  if (state.q && list.length < 3) html += '<div class="empty" style="padding:16px 0">読みたい記事が見つからないときは、キーワードをリクエストできます。<br><button class="reqjump" type="button">「'+esc(state.q.slice(0,30))+'」をリクエストする</button></div>';
   document.getElementById('main').innerHTML = html;
   window._list = list;
 }
@@ -399,6 +432,7 @@ function card(a, i){
     (a.weak ? '<span class="badge weak">論拠弱め</span>' : '')+
     '<span class="date">'+(state.view!=='latest' ? fmtDate(a.date) : '')+'</span></div>'+
     '<h3>'+esc(a.title)+'</h3>'+(a.original ? '<div class="orig">'+esc(a.original)+'</div>' : '')+
+    (a.reqKw ? '<div class="reqtag">📮「'+esc(a.reqKw)+'」のリクエストより</div>' : '')+
     '<div class="teaser">'+esc(teaser(a))+'</div>'+
     (a.hint ? '<div class="hintbox"><b>💡 研究テーマのヒント</b>　'+esc(a.hint.replace(/\*\*/g,'').slice(0,90))+(a.hint.length>90?'…':'')+'</div>' : '')+
     '<div class="cardfoot"><span>'+starsHtml(a.stars)+'</span><span>'+(a.times>1 ? a.times+'回紹介　' : '')+'くわしく読む →</span></div>'+
@@ -415,6 +449,7 @@ function openModal(a){
     (a.fieldN ? '<span class="badge fld" style="--fc:'+fc+'">'+esc(a.fieldN)+'</span>' : '')+
     (a.weak ? '<span class="badge weak">論拠弱め</span>' : '')+'<span class="date">'+fmtDate(a.date)+' 号で紹介</span></div>'+
     '<h2>'+esc(a.title)+'</h2>'+(a.original ? '<div class="orig">'+esc(a.original)+'</div>' : '')+
+    (a.reqKw ? '<div class="reqtag" style="margin-top:6px">📮「'+esc(a.reqKw)+'」のリクエストに応えて紹介した記事です</div>' : '')+
     (a.meta ? '<div class="note">'+esc(a.meta)+'</div>' : '')+
     (a.stars ? '<div style="margin-top:8px">'+starsHtml(a.stars)+' <span class="note">藤原ゼミでの取り組みやすさ</span></div>' : '')+
     '<div class="mbody">'+md(body)+'</div>'+
@@ -432,6 +467,7 @@ function openModal(a){
 function closeModal(){ document.getElementById('ov').classList.remove('on'); }
 
 document.addEventListener('click', function(e){
+  var rj = e.target.closest('.reqjump'); if (rj) { var ki = document.getElementById('reqKw'); ki.value = state.q.slice(0,30); document.getElementById('req').scrollIntoView({behavior:'smooth', block:'center'}); ki.focus({preventScroll:true}); return; }
   var ob = e.target.closest('.openbtn'); if (ob && window._cur) { track('click_original', { article_title: window._cur.title, link_url: ob.href }); }
   var c = e.target.closest('.card'); if (c) { openModal(window._list[+c.dataset.i]); return; }
   if (e.target.id === 'ov') closeModal();
@@ -450,6 +486,43 @@ document.addEventListener('keydown', function(e){
 });
 document.getElementById('issueSel').addEventListener('change', render);
 document.getElementById('q').addEventListener('input', function(e){ state.q = e.target.value.trim(); render(); });
+
+// ── キーワードのリクエスト ──
+var PAGE_T0 = Date.now();
+function reqCountToday(add){
+  try {
+    var k = 'pt_req_' + new Date().toISOString().slice(0,10);
+    var n = +(localStorage.getItem(k) || 0);
+    if (add) localStorage.setItem(k, String(n + 1));
+    return n;
+  } catch (e) { return 0; }
+}
+document.getElementById('reqForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var input = document.getElementById('reqKw'), btn = document.getElementById('reqBtn'), msg = document.getElementById('reqMsg');
+  var kw = input.value.replace(/\s+/g,' ').trim();
+  function say(t, cls){ msg.textContent = t; msg.className = 'reqmsg ' + (cls || ''); }
+  if (!kw) { say('キーワードを入れてください。', 'ng'); return; }
+  if (kw.length > 30) { say('30字以内で入れてください。', 'ng'); return; }
+  if (reqCountToday() >= 5) { say('リクエストは1日5件までです。また明日送ってください。', 'ng'); return; }
+  btn.disabled = true; say('送っています…');
+  var body = new URLSearchParams({ kw: kw, hp: document.getElementById('reqHp').value, t: String(Date.now() - PAGE_T0) });
+  fetch(API.split('?')[0], { method: 'POST', body: body, credentials: 'omit' })
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if (d && d.ok) {
+        reqCountToday(true);
+        say('「' + kw + '」を受け付けました。ありがとうございます！ 見つかった記事は「リクエスト」の印を付けて紹介します。', 'ok');
+        input.value = '';
+        track('send_request', { keyword: kw });
+      } else if (d && d.error === 'busy') say('いまリクエストが集中しています。少し時間をおいて送ってください。', 'ng');
+      else if (d && d.error === 'length') say('30字以内で入れてください。', 'ng');
+      else if (d && d.error === 'invalid') say('URLや記号は入れずに、キーワードだけを送ってください。', 'ng');
+      else say('うまく送れませんでした。少し時間をおいてもう一度送ってください。', 'ng');
+    })
+    .catch(function(){ say('うまく送れませんでした。通信の状態を確かめて、もう一度送ってください。', 'ng'); })
+    .then(function(){ setTimeout(function(){ btn.disabled = false; }, 3000); });
+});
 load();
 </script>
 </body>
